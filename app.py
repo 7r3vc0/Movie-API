@@ -56,7 +56,7 @@ def update_movie(id):
     # 1) Find the existing movie 
     movie = next((m for m in movies if m["id"] == id), None)
     if not movie:
-        return jsonify({"error": "Movie not found"}), 404
+        return jsonify({"error": "not_found", "message": "Movie not found"}), 404
 
     # 2) Validate input (same rules as POST)
     if not data.get("title"):
@@ -103,6 +103,15 @@ def update_movie(id):
     # movie["id"] stays unchanged
 
     return jsonify(movie), 200
+
+@app.route("/movies/<int:id>", methods=["DELETE"])
+def delete_movie(id):
+    global movies
+    movie = next((m for m in movies if m["id"] == id), None)
+    if not movie:
+        return jsonify({"error": "not_found", "message": "Movie not found"}), 404
+    movies = [m for m in movies if m["id"] != id]
+    return  "", 204
 
 @app.route("/")
 def home():
