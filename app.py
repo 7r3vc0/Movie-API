@@ -49,13 +49,107 @@ def get_movie(id):
         return jsonify(movie)
     return jsonify({"error": "Movie not found"}), 404
 
+@app.route("/movies/<int:id>", methods=["PUT"])
+def update_movie(id):
+    data = request.get_json()
+    
+    # 1) Find the existing movie 
+    movie = next((m for m in movies if m["id"] == id), None)
+    if not movie:
+        return jsonify({"error": "Movie not found"}), 404
+
+    # 2) Validate input (same rules as POST)
+    if not data.get("title"):
+        return jsonify({
+            "error": "validation_error",
+            "message": "title is required"
+        }), 400
+
+    if not data.get("director"):
+        return jsonify({
+            "error": "validation_error",
+            "message": "director is required"
+        }), 400
+
+    if "year" not in data:
+        return jsonify({
+            "error": "validation_error",
+            "message": "year is required"
+        }), 400
+
+    if not isinstance(data.get("year"), int):
+        return jsonify({
+            "error": "validation_error",
+            "message": "year must be a number"
+        }), 400
+
+    if "watched" not in data:
+        return jsonify({
+            "error": "validation_error",
+            "message": "watched is required"
+        }), 400
+
+    if not isinstance(data.get("watched"), bool):
+        return jsonify({
+            "error": "validation_error",
+            "message": "watched must be a boolean"
+        }), 400
+
+    # 3) Replace the movie's representation (keep id the same)
+    movie["title"] = data["title"]
+    movie["director"] = data["director"]
+    movie["year"] = data["year"]
+    movie["watched"] = data["watched"]
+    # movie["id"] stays unchanged
+
+    return jsonify(movie), 200
+
 @app.route("/")
 def home():
     return send_file("index.html")
 
 @app.route("/movies", methods=["POST"])
 def debug_body():
-    data = request.get_json()   # read JSON request body
+    data = request.get_json()
+
+    # presence + basic type checks
+    if not data.get("title"):
+        return jsonify({
+            "error": "validation_error",
+            "message": "title is required"
+        }), 400
+
+    if not data.get("director"):
+        return jsonify({
+            "error": "validation_error",
+            "message": "director is required"
+        }), 400
+
+    if "year" not in data:
+        return jsonify({
+            "error": "validation_error",
+            "message": "year is required"
+        }), 400
+
+    if not isinstance(data.get("year"), int):
+        return jsonify({
+            "error": "validation_error",
+            "message": "year must be a number"
+        }), 400
+
+    if "watched" not in data:
+        return jsonify({
+            "error": "validation_error",
+            "message": "watched is required"
+        }), 400
+
+    if not isinstance(data.get("watched"), bool):
+        return jsonify({
+            "error": "validation_error",
+            "message": "watched must be a boolean"
+        }), 400
+
+    # only reach here if all validation passed ✅
     new_movie = {
         "title": data.get("title"),
         "director": data.get("director"),
